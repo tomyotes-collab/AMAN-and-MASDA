@@ -1,0 +1,298 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MASDA Segmentation Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a step-by-step guide. Six numbered steps (a real sequence), each with the Aman worked example beside the instruction; the scoring step is an interactive weighted matrix students can re-weight. */
+:root{
+  --bg:#f5f3ef; --surface:#ffffff; --ink:#1f1d1a; --muted:#67625a; --line:#ddd7cd; --chip:#ece7de;
+  --accent:#6b5a3e; --accent-ink:#ffffff; --sand:#efe6d6;
+  --w:#3d7a6a; --c:#8a5a2b; --f:#4b5f9a;
+  --good:#2f7a52; --warn:#a6492e;
+  --display:"Cormorant Garamond",Georgia,serif; --body:"Inter","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151412; --surface:#1e1c19; --ink:#ece7df; --muted:#a9a296; --line:#35312b; --chip:#2a2723;
+  --accent:#d2b98c; --accent-ink:#151412; --sand:#2b261e;
+  --w:#7cc4b0; --c:#e0a46a; --f:#9fb2ea; --good:#78c99b; --warn:#ee927a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151412; --surface:#1e1c19; --ink:#ece7df; --muted:#a9a296; --line:#35312b; --chip:#2a2723;
+  --accent:#d2b98c; --accent-ink:#151412; --sand:#2b261e;
+  --w:#7cc4b0; --c:#e0a46a; --f:#9fb2ea; --good:#78c99b; --warn:#ee927a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 80px;display:grid;gap:36px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.2rem,5vw,3.4rem)} h2{font-size:1.8rem} h3{font-size:1.3rem}
+p{margin:0}
+.eyebrow{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.lede{color:var(--muted);max-width:70ch;font-size:1.05rem}
+.note{font-size:.85rem;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.brief{background:var(--sand);border-radius:14px;padding:20px;display:grid;gap:10px}
+ul.clean{margin:0;padding-left:1.15em;display:grid;gap:6px}
+.step{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:640px){.step{grid-template-columns:1fr;gap:8px}}
+.stepnum{font-family:var(--display);font-size:3.2rem;line-height:.9;color:var(--accent)}
+.stepbody{display:grid;gap:14px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.ex{border-left:3px solid var(--accent);padding-left:14px;display:grid;gap:8px}
+.ex .k{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.segname{font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.tag{font-size:.72rem;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.assume{font-size:.72rem;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--sand);color:var(--accent);white-space:nowrap}
+.calc{font-family:var(--mono);font-size:.82rem;background:var(--chip);border-radius:10px;padding:12px;overflow-x:auto;white-space:pre}
+/* scoring matrix */
+.matrix{min-width:860px}
+.matrix td.sc{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.matrix td.why{font-size:.8rem;color:var(--muted)}
+.matrix .dim td{background:var(--sand);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.wt{width:64px;font:inherit;font-family:var(--mono);font-size:.85rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.wt:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.total td{font-weight:700;border-top:2px solid var(--ink)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:200px 1fr 92px;gap:10px;align-items:center;font-size:.9rem}
+@media (max-width:560px){.bar{grid-template-columns:1fr 92px}.bar .l{grid-column:1/-1}}
+.track{height:14px;background:var(--chip);border-radius:7px;overflow:hidden}
+.fill{height:100%;border-radius:7px;transition:width .3s}
+.sum{font-family:var(--mono);font-size:.85rem}
+.sum.bad{color:var(--warn)}
+.btn{font:inherit;font-weight:600;font-size:.86rem;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.lessons>*{min-width:0}
+.good h3{color:var(--good)} .fix h3{color:var(--warn)}
+.src a{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:14px">
+  <span class="eyebrow">Assignment 2 · Section 2 · Step 1: Segmentation approach</span>
+  <h1>How to segment a market and choose a target, step by step</h1>
+  <p class="lede">A worked example using Aman, the ultra-luxury resort brand, so you can see the method without being handed answers for Volvo. Follow the same six steps for your own client, using your own research.</p>
+</header>
+
+<section class="brief">
+  <span class="eyebrow">What the assignment asks</span>
+  <ul class="clean">
+    <li>Describe the client's target market (overall, or the focus set in the client brief) and break it into sub-segments.</li>
+    <li>Profile each sub-segment with geographic, demographic, psychographic, behavioural and webographic variables.</li>
+    <li>Make sure each sub-segment is clearly distinct: members share needs and behaviours, and respond differently to marketing than other sub-segments.</li>
+    <li>Evaluate each sub-segment's potential: urgency of need, size, growth, margin potential, ease of access.</li>
+    <li>Where full data isn't available, make reasonable inferences supported by research or industry benchmarks.</li>
+  </ul>
+</section>
+
+<section class="panel" style="display:grid;gap:10px">
+  <h2>About the example brand</h2>
+  <p>Aman opened its first resort, Amanpuri in Phuket, Thailand, in 1988, founded by hotelier Adrian Zecha. Today the Aman Group, led by owner, chairman and CEO Vlad Doronin, has 36 hotels, resorts and residences in 21 countries, 15 of them close to or within UNESCO-protected sites. Its proposition rests on peace, privacy, personal service, wellness and deep roots in local culture. In Vietnam it operates Amanoi, near Vĩnh Hy Bay in Núi Chúa National Park on the south-central coast. Aman runs no points-based loyalty programme; it relies on reputation, guest records and personal recognition.</p>
+</section>
+
+<!-- STEP 1 -->
+<section class="step">
+  <div class="stepnum" aria-hidden="true">1</div>
+  <div class="stepbody">
+    <h2>Define the target market you're dividing</h2>
+    <div class="two">
+      <p>Start from the market the client brief points you to, and state it in one sentence. Everything after this divides that market. Too broad ("all travellers") and your segments will be vague; too narrow and there's nothing left to divide.</p>
+      <div class="ex"><span class="k">Aman example</span><p>"Affluent leisure travellers worldwide, mainly high-net-worth and ultra-high-net-worth individuals, who seek private, ultra-luxury resort stays."</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="step">
+  <div class="stepnum" aria-hidden="true">2</div>
+  <div class="stepbody">
+    <h2>Split it by what drives people, not just by who they are</h2>
+    <div class="two">
+      <div style="display:grid;gap:10px">
+        <p>Wealthy travellers aged 40 to 60 aren't one segment: some travel to recover, some to explore, some to celebrate with family. Use psychographic and behavioural variables (motivation, benefit sought, occasion) to form the segments, then describe each with demographics.</p>
+        <p class="note">Aim for three or four sub-segments. Name each after what drives it.</p>
+      </div>
+      <div class="ex"><span class="k">Aman example: three sub-segments</span>
+        <p><span class="dot" style="background:var(--w)"></span><b>Restorative retreaters:</b> travel to recover body and mind, in private.</p>
+        <p><span class="dot" style="background:var(--c)"></span><b>Remote culture seekers:</b> travel for landscapes, heritage and places few people reach.</p>
+        <p><span class="dot" style="background:var(--f)"></span><b>Milestone celebrators:</b> travel to mark a birthday, anniversary, wedding or family reunion, often across generations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="step">
+  <div class="stepnum" aria-hidden="true">3</div>
+  <div class="stepbody">
+    <h2>Profile each sub-segment with all five variables</h2>
+    <p>Be specific enough that a reader could picture these people and know where to find them. Mark anything you inferred rather than sourced.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Variable</th><th><span class="dot" style="background:var(--w)"></span>Restorative retreaters</th><th><span class="dot" style="background:var(--c)"></span>Remote culture seekers</th><th><span class="dot" style="background:var(--f)"></span>Milestone celebrators</th></tr></thead>
+      <tbody>
+        <tr><td><b>Geographic</b></td><td>Major cities in North America, Europe and Asia-Pacific; travel to quiet coastal or mountain retreats</td><td>Global, often Europe and North America; travel to remote heritage regions such as Bhutan, Java or Utah</td><td>Global, with fast growth from Asia-Pacific; choose destinations within reach for extended family</td></tr>
+        <tr><td><b>Demographic</b></td><td>Aged 40–65; business owners and senior executives; HNW and UHNW</td><td>Aged 45–70; established wealth; couples or solo travellers</td><td>Aged 35–70; families with children and grandparents, or couples; UHNW for whole-villa stays</td></tr>
+        <tr><td><b>Psychographic</b></td><td>Health and longevity matter; value privacy and silence; feel burnt out</td><td>Curious, educated; value authenticity and meaning; dislike crowds</td><td>Value family time and shared memories; want everything handled perfectly</td></tr>
+        <tr><td><b>Behavioural</b></td><td>Stays of 5–7 nights or more <span class="assume">inferred</span>; high spa spending; return when stressed</td><td>Combine several properties in one trip; plan far ahead; use travel advisors</td><td>Fixed dates; book villas or whole properties; plan events; high spending per stay</td></tr>
+        <tr><td><b>Webographic</b></td><td>Follow wellness content and podcasts; research treatments online; Instagram</td><td>Read travel editorial and long-form content; trust advisors more than social media</td><td>Instagram for inspiration; share planning in family messaging groups; post during the stay</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="step">
+  <div class="stepnum" aria-hidden="true">4</div>
+  <div class="stepbody">
+    <h2>Test that the sub-segments are genuinely different</h2>
+    <div class="two">
+      <div style="display:grid;gap:10px">
+        <p>Ask: would each group respond to a different message, offer or channel? If two groups would respond to the same ad in the same way, merge them. Differing only on age band or nationality isn't enough.</p>
+      </div>
+      <div class="ex"><span class="k">Aman example: the same channel, three different messages</span>
+        <p><span class="dot" style="background:var(--w)"></span>"Seven nights of silence, sleep and a personal wellness programme."</p>
+        <p><span class="dot" style="background:var(--c)"></span>"Walk an ancient temple at dawn before anyone else arrives."</p>
+        <p><span class="dot" style="background:var(--f)"></span>"Your whole family under one roof, with every detail of the celebration taken care of."</p>
+        <p class="note">Three clearly different messages, so the segments pass.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section class="step">
+  <div class="stepnum" aria-hidden="true">5</div>
+  <div class="stepbody">
+    <h2>Gather evidence for size, growth and margin, and show your working</h2>
+    <p>You rarely find a number for exactly your segment. Build a top-down estimate: start from a sourced figure, narrow it with sourced shares, and label every assumption. Then cite benchmarks for growth.</p>
+    <div class="two">
+      <div class="ex"><span class="k">Size: method, with illustrative assumptions</span>
+<div class="calc">UHNWIs worldwide in 2026            713,626   (Knight Frank)
+× share who travel mainly to         30%       ASSUMPTION
+  recover and rest                              (check: Virtuoso, GWI)
+= Restorative retreaters            ≈ 214,000  people
+
+Repeat with your own share for each
+segment, and put the full calculation
+in the appendix.</div>
+        <p class="note">The 30% is a placeholder to show the method, not a finding. Replace every assumption with a sourced share where you can, and say where you can't.</p>
+      </div>
+      <div class="ex"><span class="k">Growth and margin: benchmarks you can cite</span>
+        <ul class="clean">
+          <li>The number of UHNWIs worldwide rose from 551,435 in 2021 to 713,626 in 2026, about 29% (Knight Frank).</li>
+          <li>The Global Wellness Institute projected wellness tourism to reach US$1.4 trillion by 2027, and reports tourism-related wellness sectors growing about 10–15% a year in 2024 and 2025.</li>
+          <li>In Virtuoso's 2025 Luxe Report, "celebrating a milestone" was the top travel motivation of affluent travellers, and multigenerational family travel was the third-biggest trend.</li>
+          <li>Margin: whole-villa stays, events and long wellness programmes raise spending per booking <span class="assume">inferred</span>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section class="step">
+  <div class="stepnum" aria-hidden="true">6</div>
+  <div class="stepbody">
+    <h2>Score each sub-segment on weighted MASDA criteria</h2>
+    <div class="two">
+      <div style="display:grid;gap:10px">
+        <p>MASDA asks whether a segment is <b>M</b>easurable, <b>A</b>ccessible, <b>S</b>ubstantial, <b>D</b>ifferentiable and <b>A</b>ctionable. Break each into two sub-criteria that fit your client, give each a weight, then score every segment from 1 (very weak) to 5 (very strong) with a one-line reason and a source.</p>
+        <p class="note">Weighted total = sum of (score × weight). With a 1–5 scale and weights adding to 100%, divide by 5 to get a percentage. For example, a weighted total of 4.1 out of 5 is 82%.</p>
+      </div>
+      <div class="ex"><span class="k">Adapt the criteria to the client</span>
+        <p>A resort that sells mainly through booking sites such as Agoda might use "OTA fit" as a criterion. Aman sells mostly direct and through luxury travel advisors, so here the criterion becomes "booking-channel access". For Volvo, think about dealers and the official website. Choose criteria that matter for <i>your</i> client.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="display:grid;gap:14px;padding:16px">
+      <div class="row" style="justify-content:space-between">
+        <h3>Aman scoring matrix (worked example)</h3>
+        <div class="row"><span class="sum" id="wsum">Weights: 100%</span><button class="btn ghost" type="button" id="resetW">Reset weights</button></div>
+      </div>
+      <p class="note">Try changing the weights. If Aman cared most about protecting its peaceful atmosphere, would the winner change? Weights are a judgement, so justify them in your report.</p>
+      <div class="tablewrap"><table class="matrix" aria-label="Weighted MASDA scoring for three Aman sub-segments">
+        <thead><tr><th style="width:20%">Sub-criterion</th><th>Weight</th><th style="width:25%"><span class="dot" style="background:var(--w)"></span>Restorative retreaters</th><th style="width:25%"><span class="dot" style="background:var(--c)"></span>Remote culture seekers</th><th style="width:25%"><span class="dot" style="background:var(--f)"></span>Milestone celebrators</th></tr></thead>
+        <tbody id="mBody"></tbody>
+      </table></div>
+      <div class="bars" id="bars"></div>
+      <p id="winner"></p>
+    </div>
+
+    <div class="ex"><span class="k">Write the "so what"</span>
+      <p>"Restorative retreaters score highest (82%), driven by fast growth in wellness travel and a near-perfect fit with Aman's privacy and wellness proposition. Milestone celebrators are larger and more profitable per booking, but families and events risk disturbing the peace other guests pay for, so Aman should serve them through villa and whole-property offers rather than as the main target. Remote culture seekers are the most defensible segment, because the locations can't be copied, and they suit advisor-led campaigns."</p>
+      <p class="note">The totals are fairly close (82%, 76%, 74%). When that happens, explain which criteria separate the segments rather than relying on the total alone.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" style="display:grid;gap:10px">
+  <h2>Where to find evidence for your own client</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>You need</th><th>Try</th></tr></thead>
+    <tbody>
+      <tr><td>Size</td><td>National statistics, income and wealth reports (Q&amp;Me, Knight Frank), industry sales data, Meta Ads Manager audience estimates</td></tr>
+      <tr><td>Growth</td><td>Industry reports, market forecasts, income and wealth trends, policy changes</td></tr>
+      <tr><td>Margin</td><td>Price lists, competitor pricing, spending surveys; otherwise a reasoned inference</td></tr>
+      <tr><td>Need and urgency</td><td>Consumer surveys, Google Trends, questions people ask in forums and groups</td></tr>
+      <tr><td>Access</td><td>DataReportal, platform targeting options, where the client sells (dealers, website, agents)</td></tr>
+      <tr><td>Psychographics</td><td>Academic studies, social listening, reviews, your own short interviews or survey</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="src note">Sources: <a href="https://www.aman.com/about-us" target="_blank" rel="noopener">Aman: The Aman Story</a>; <a href="https://umbrex.com/resources/global-hotel-brand-guide/aman/" target="_blank" rel="noopener">Umbrex hotel brand guide: Aman</a>; <a href="https://www.knightfrank.com/research/article/2026/4/wealth-sizing-model-2026-results" target="_blank" rel="noopener">Knight Frank wealth sizing model, April 2026</a>; <a href="https://skift.com/2023/11/12/wellness-tourism-is-one-of-fastest-growing-parts-of-travel-to-reach-1-4-trillion-by-2027" target="_blank" rel="noopener">Skift on Global Wellness Institute data, 2023</a>; <a href="https://globalwellnessinstitute.org/industry-research/statistics/" target="_blank" rel="noopener">Global Wellness Institute statistics</a>; <a href="https://static.virtuoso.com/division-marketing/PR/2025_Luxe_Report/2025%20Luxe%20Report_Global.pdf" target="_blank" rel="noopener">Virtuoso 2025 Luxe Report</a>. Segment profiles, scores and the 30% share are illustrative, built to teach the method.</p>
+
+</div>
+
+<script>
+const SEG=[["Restorative retreaters","var(--w)"],["Remote culture seekers","var(--c)"],["Milestone celebrators","var(--f)"]];
+const ROWS=[
+ {dim:"Measurable"},
+ {name:"Segment size",w:10,s:[[3,"Large share of wealthy travellers seek rest (Virtuoso ranks rest and relaxation third)"],[2,"Smaller, specialist group"],[5,"Milestones are the top motivation of affluent travellers (Virtuoso 2025)"]]},
+ {name:"Growth potential (added criterion)",w:10,s:[[5,"Wellness tourism projected to US$1.4tn by 2027 (GWI)"],[3,"Steady, follows UHNWI growth of about 29% in five years"],[4,"Multigenerational travel is a top-three trend (Virtuoso 2025)"]]},
+ {dim:"Substantial"},
+ {name:"Margin potential",w:10,s:[[4,"Long stays plus spa and programme spending"],[4,"Multi-property trips, premium guiding"],[5,"Villas, whole-property buyouts and events"]]},
+ {name:"Need / urgency",w:10,s:[[4,"Burnout and health concerns create a pressing need"],[3,"Desire rather than need; trips can be postponed"],[4,"Fixed dates force a booking decision"]]},
+ {dim:"Accessible"},
+ {name:"Booking-channel access",w:10,s:[[3,"Book direct and via wellness specialists"],[4,"Rely on luxury travel advisors, Aman's key channel"],[4,"Advisors plan complex group stays"]]},
+ {name:"Digital communication access",w:10,s:[[4,"Active in wellness content and podcasts"],[3,"Prefer editorial and advisors to social media"],[4,"Instagram inspiration and family group planning"]]},
+ {dim:"Differentiable"},
+ {name:"Fit with Aman's proposition",w:10,s:[[5,"Privacy and wellness are core Aman pillars"],[5,"15 of 36 properties near UNESCO sites; design rooted in local culture"],[3,"Celebrations fit, but busy groups clash with peace"]]},
+ {name:"Ability to create distinctive value",w:10,s:[[4,"Strong, but other wellness resorts compete hard"],[5,"Locations are almost impossible to copy"],[3,"Many luxury resorts sell villas and celebrations"]]},
+ {dim:"Actionable"},
+ {name:"Resource / capability fit",w:10,s:[[4,"Spas and wellness programmes already in place"],[5,"Remote heritage sites and local guiding exist"],[3,"Children's and event services not at every property"]]},
+ {name:"Fit without diluting the brand",w:10,s:[[5,"Quiet guests protect the peaceful atmosphere"],[4,"Small numbers, low disruption"],[2,"Children and events may disturb other guests"]]}
+];
+const DEF=ROWS.map(r=>r.w);
+function render(){
+  const body=document.getElementById("mBody");
+  body.innerHTML=ROWS.map((r,i)=>r.dim?`<tr class="dim"><td colspan="5">${r.dim}</td></tr>`:
+   `<tr><td>${r.name}</td><td><input class="wt" type="number" min="0" max="100" step="5" id="w${i}" value="${r.w}" aria-label="Weight for ${r.name}">%</td>${r.s.map(([v,why])=>`<td><span class="sc" style="font-family:var(--mono);font-weight:600">${v}</span> <span class="why" style="font-size:.8rem;color:var(--muted)">${why}</span></td>`).join("")}</tr>`).join("")+
+   `<tr class="total"><td>Weighted total</td><td id="tw"></td><td id="t0"></td><td id="t1"></td><td id="t2"></td></tr>`;
+  calc();
+}
+function calc(){
+  let W=0;const tot=[0,0,0];
+  ROWS.forEach((r,i)=>{if(r.dim)return;const w=+(document.getElementById("w"+i)?.value||0);r.w=w;W+=w;r.s.forEach(([v],k)=>tot[k]+=v*w/100)});
+  const pct=tot.map(t=>W?t/5*100*(100/W):0);
+  document.getElementById("tw").textContent=W+"%";
+  tot.forEach((t,k)=>document.getElementById("t"+k).textContent=`${(t*10).toFixed(1)} / 50 · ${pct[k].toFixed(1)}%`);
+  const s=document.getElementById("wsum");s.textContent=`Weights: ${W}%`+(W!==100?" (should add to 100%; totals rescaled)":"");s.classList.toggle("bad",W!==100);
+  document.getElementById("bars").innerHTML=SEG.map(([n,c],k)=>`<div class="bar"><span class="l">${n}</span><div class="track"><div class="fill" style="width:${pct[k]}%;background:${c}"></div></div><span style="font-family:var(--mono);font-size:.85rem">${pct[k].toFixed(1)}%</span></div>`).join("");
+  const best=pct.indexOf(Math.max(...pct));
+  document.getElementById("winner").innerHTML=`Highest with these weights: <b>${SEG[best][0]}</b>.`;
+}
+document.getElementById("mBody").addEventListener("input",e=>{if(e.target.classList.contains("wt"))calc()});
+document.getElementById("resetW").addEventListener("click",()=>{ROWS.forEach((r,i)=>{if(!r.dim)r.w=DEF[i]});render()});
+render();
+</script>
+
+</body></html>
